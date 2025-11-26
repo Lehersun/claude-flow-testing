@@ -1,19 +1,13 @@
 import express from 'express';
 import authRoutes from './authRoutes.js';
 import userRoutes from './userRoutes.js';
+import healthRoutes from './healthRoutes.js';
 import { apiLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
-// Health check endpoint
-router.get('/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'API is running',
-    timestamp: new Date().toISOString(),
-    version: process.env.API_VERSION || 'v1'
-  });
-});
+// Health check endpoints
+router.use('/health', healthRoutes);
 
 // API routes
 router.use('/auth', authRoutes);
@@ -26,7 +20,12 @@ router.get('/', (req, res) => {
     message: 'Welcome to Claude Flow API',
     version: process.env.API_VERSION || 'v1',
     endpoints: {
-      health: 'GET /api/health',
+      health: {
+        basic: 'GET /api/health',
+        liveness: 'GET /api/health/live',
+        readiness: 'GET /api/health/ready',
+        status: 'GET /api/health/status'
+      },
       auth: {
         register: 'POST /api/auth/register',
         login: 'POST /api/auth/login',
